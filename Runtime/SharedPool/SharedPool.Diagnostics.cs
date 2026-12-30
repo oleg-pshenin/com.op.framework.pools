@@ -33,7 +33,7 @@ namespace OP.Framework.Pools.SharedPool
 
         private sealed class PoolInstanceDebugRecord
         {
-            public int InstanceId;
+            public EntityId InstanceId;
             public string Name;
             public Component Instance;
             public PoolEntryDebugRecord Entry;
@@ -43,7 +43,7 @@ namespace OP.Framework.Pools.SharedPool
 
         private readonly Dictionary<IPoolEntry, PoolEntryDebugRecord> _debugEntries = new();
         private readonly Dictionary<PoolScope, PoolScopeDebugRecord> _debugScopes = new();
-        private readonly Dictionary<int, PoolInstanceDebugRecord> _debugInstancesByUnityId = new();
+        private readonly Dictionary<EntityId, PoolInstanceDebugRecord> _debugInstancesByUnityId = new();
         private int _debugEntryIndex;
         private int _debugScopeIndex;
 
@@ -164,7 +164,7 @@ namespace OP.Framework.Pools.SharedPool
 #if UNITY_EDITOR
             if (entry == null || instance == null || !_debugEntries.TryGetValue(entry, out var debugEntry))
                 return;
-            var instanceId = instance.GetInstanceID();
+            var instanceId = instance.GetEntityId();
             if (_debugInstancesByUnityId.TryGetValue(instanceId, out var existing) && ReferenceEquals(existing.Instance, instance))
                 return;
             var debugInstance = new PoolInstanceDebugRecord { InstanceId = instanceId, Name = instance.name, Instance = instance, Entry = debugEntry, State = PoolInstanceDebugState.Pooled };
@@ -177,7 +177,7 @@ namespace OP.Framework.Pools.SharedPool
         private void DebugMarkActiveInstance(Component instance, IPoolEntry entry)
         {
 #if UNITY_EDITOR
-            if (instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetInstanceID(), out var debugInstance))
+            if (instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetEntityId(), out var debugInstance))
                 return;
             if (!_debugEntries.TryGetValue(entry, out var debugEntry) || !ReferenceEquals(debugInstance.Entry, debugEntry))
                 return;
@@ -194,7 +194,7 @@ namespace OP.Framework.Pools.SharedPool
         private void DebugMarkPooledInstance(Component instance)
         {
 #if UNITY_EDITOR
-            if (instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetInstanceID(), out var debugInstance))
+            if (instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetEntityId(), out var debugInstance))
                 return;
             if (debugInstance.State == PoolInstanceDebugState.Active && debugInstance.Entry.ActiveCount > 0)
                 debugInstance.Entry.ActiveCount--;
@@ -238,7 +238,7 @@ namespace OP.Framework.Pools.SharedPool
         private void DebugAssignScope(PoolScope scope, Component instance)
         {
 #if UNITY_EDITOR
-            if (scope == null || instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetInstanceID(), out var debugInstance))
+            if (scope == null || instance == null || !_debugInstancesByUnityId.TryGetValue(instance.GetEntityId(), out var debugInstance))
                 return;
             debugInstance.Scope = scope;
 #endif
